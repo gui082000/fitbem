@@ -148,7 +148,11 @@
   .phase-card{margin:0 20px 14px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:16px;}
   .phase-card .tag{font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:var(--gold); margin-bottom:4px;}
   .phase-card h4{font-family:'Anton',sans-serif; font-size:14px; text-transform:uppercase; margin-bottom:6px;}
-  .phase-card p{font-size:12.5px; color:rgba(255,246,241,0.6);}
+  .phase-card p.foco{font-size:12.5px; color:rgba(255,246,241,0.6); margin-bottom:12px;}
+  .meal-list{list-style:none; display:flex; flex-direction:column; gap:8px;}
+  .meal-list li{font-size:12px; line-height:1.5; color:rgba(255,246,241,0.85); padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);}
+  .meal-list li:first-child{border-top:none; padding-top:0;}
+  .meal-list b{color:var(--cavala); display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:2px;}
 
   /* complete */
   .complete{min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; text-align:center;}
@@ -202,7 +206,54 @@
 
 const STORAGE_KEY = "truque-cavala-progress";
 const TOTAL_DAYS = 21;
-const DIET_PDF_URL = "dieta-feminina-21-dias.pdf"; // coloque o PDF na mesma pasta do app.html
+const DIET_PDF_URL = "dieta-feminina-21-dias.pdf"; // PDF completo (mantido caso queira linkar em outro lugar)
+const DIET_PHASE_PDFS = {
+  1: "dieta-fase1-ativacao.pdf",
+  2: "dieta-fase2-hipertrofia.pdf",
+  3: "dieta-fase3-firmeza.pdf",
+};
+
+const DIET_PHASES = [
+  {
+    tag: "Dias 1 a 7",
+    nome: "Semana 1 — Ativação",
+    foco: "Reduzir inchaço e preparar o corpo para queimar gordura localizada.",
+    refeicoes: {
+      "Café da manhã": "2 ovos mexidos + 1 fatia de pão integral + café sem açúcar",
+      "Lanche da manhã": "1 maçã + 10 castanhas",
+      "Almoço": "Filé de frango grelhado + arroz integral + brócolis + salada verde à vontade",
+      "Lanche da tarde": "Iogurte natural + 1 colher de chia",
+      "Jantar": "Omelete de 2 ovos com espinafre + salada de folhas",
+      "Antes de dormir": "Chá Asiático Anticelulite",
+    },
+  },
+  {
+    tag: "Dias 8 a 15",
+    nome: "Semana 2 — Hipertrofia",
+    foco: "Aumentar levemente as proteínas para dar suporte ao crescimento muscular do glúteo.",
+    refeicoes: {
+      "Café da manhã": "Vitamina de banana com whey ou aveia + 1 fatia de pão integral",
+      "Lanche da manhã": "2 ovos cozidos",
+      "Almoço": "Patinho moído ou frango + batata doce + legumes no vapor + salada",
+      "Lanche da tarde": "Iogurte natural + morangos",
+      "Jantar": "Peixe grelhado (tilápia ou salmão) + purê de abóbora + salada",
+      "Antes de dormir": "Chá Asiático Anticelulite",
+    },
+  },
+  {
+    tag: "Dias 16 a 21",
+    nome: "Semana 3 — Firmeza",
+    foco: "Reduzir retenção de líquido e definir o corpo para os últimos dias do desafio.",
+    refeicoes: {
+      "Café da manhã": "Omelete de claras com tomate + café sem açúcar",
+      "Lanche da manhã": "1 pera + 1 punhado de amêndoas",
+      "Almoço": "Frango ou carne magra + arroz integral + salada crua colorida",
+      "Lanche da tarde": "Iogurte natural + linhaça",
+      "Jantar": "Sopa de legumes com proteína magra (frango desfiado)",
+      "Antes de dormir": "Chá Asiático Anticelulite",
+    },
+  },
+];
 
 const PHASES = [
   { id:1, name:"Ativação",    range:[1,7],   desc:"Reconectando o glúteo" },
@@ -648,6 +699,19 @@ function renderCha(){
 
 /* ---------- DIETA FEMININA (PDF) ---------- */
 function renderDieta(){
+  const phaseCardsHTML = DIET_PHASES.map(fase => `
+    <div class="phase-card">
+      <div class="tag">${fase.tag}</div>
+      <h4>${fase.nome}</h4>
+      <p class="foco">${fase.foco}</p>
+      <ul class="meal-list">
+        ${Object.entries(fase.refeicoes).map(([refeicao, item]) => `
+          <li><b>${refeicao}</b>${item}</li>
+        `).join("")}
+      </ul>
+    </div>
+  `).join("");
+
   app.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -659,31 +723,9 @@ function renderDieta(){
         <p>Cardápio completo para acelerar seus resultados, dividido nas 3 fases do desafio.</p>
       </div>
 
-      <a href="${DIET_PDF_URL}" target="_blank" rel="noopener" style="text-decoration:none; color:inherit;">
-        <div class="pdf-card">
-          <div class="pdf-icon">PDF</div>
-          <div class="txt">
-            <strong>Baixar Cardápio Completo</strong>
-            <span>Dieta-Feminina-21-Dias.pdf</span>
-          </div>
-        </div>
-      </a>
-
-      <div class="section-label" style="padding:0 20px;">O que você vai encontrar</div>
-      <div class="phase-card">
-        <div class="tag">Dias 1 a 7</div>
-        <h4>Semana 1 — Ativação</h4>
-        <p>Foco em reduzir inchaço e preparar o corpo para queimar gordura localizada.</p>
-      </div>
-      <div class="phase-card">
-        <div class="tag">Dias 8 a 15</div>
-        <h4>Semana 2 — Hipertrofia</h4>
-        <p>Mais proteína para dar suporte ao crescimento muscular do glúteo.</p>
-      </div>
-      <div class="phase-card">
-        <div class="tag">Dias 16 a 21</div>
-        <h4>Semana 3 — Firmeza</h4>
-        <p>Redução de líquidos e definição para fechar o desafio com o corpo firme.</p>
+      <div class="section-label" style="padding:0 20px;">Cardápio por semana</div>
+      <div class="section-pad">
+        ${phaseCardsHTML}
       </div>
       <div style="height:10px;"></div>
     </div>
